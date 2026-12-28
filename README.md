@@ -4,7 +4,15 @@
 
 **First objective** — Compare balanced ternary with FP32. At the same storage cost, how much range and precision can we achieve? To meet a given accuracy target, how little storage can we use?
 
-**Main objective** — Can we train a language model from scratch and run it using balanced ternary arithmetic throughout? Each digit (a *trit*) is −1, 0 or +1. Different operations may need different numbers of trits.
+**Main objective** — Can we adapt an existing Transformer architecture, initialize it from scratch, train it and generate text using balanced ternary arithmetic throughout on available binary hardware? Each digit (a *trit*) is −1, 0 or +1. Different operations may need different numbers of trits.
+
+## Three research questions
+
+1. **Design** — Which representations and arithmetic rules can express each operation? Document the choices and prior work. Consider Lean for the mathematical checks.
+2. **Investigation** — What range and precision does each component actually require? Test these separately during training and inference.
+3. **Feasibility** — Can a complete model learn and generate under those rules? A working, audited training run is the first goal. Whether a fixed resource budget buys more learning is a separate hypothesis for later testing.
+
+[Thirteen questions and worked examples](research/ternary-guide.md) · [How we test the idea](research/methodology.md)
 
 ## Where we are
 
@@ -41,13 +49,14 @@ Work from the top. Each row ends with the evidence we need before moving on. The
 - [x] **0A.2** Complete the initial [range, error and storage comparison](research/precision-baseline.md) and record where the example layouts win or lose.
 - [ ] **0B.1** Work through the [reading plan](research/reading-plan.md) in depth and record the evidence for each source.
 - [ ] **0B.2** Reconcile conflicting results, identify missing evidence and revise the comparison if the literature suggests better candidates.
-- [ ] **1a** Use both reports to draft candidate formats, rounding and overflow rules. Record alternatives and reasons.
+- [ ] **1a** Use both reports to draft candidate formats, rounding and overflow rules. Evaluate Lean for proving range, rounding and accumulator bounds.
 - [ ] **1b** Complete the [binary hardware feasibility review](research/methodology.md#binary-hardware-feasibility). Select a feasible implementation or revise the design.
 - [ ] **1c** Develop reference arithmetic, then run [E001](research/E001-weight-update.md) and boundary tests against the agreed rules.
 - [ ] **2** Check dot products, residuals, normalization, attention, loss and their gradients.
 - [ ] **3** Train on a tiny predictable sequence and trace one complete training step.
 - [ ] **4** Train the same small Transformer on the same text in both arithmetic systems.
-- [ ] **5** Vary one component at a time, then retest the selected widths together.
-- [ ] **6** Measure costs and decide whether a larger experiment is justified.
+- [ ] **5a** Measure range and resolution separately by component. Vary one width at a time, then retest the selected widths together.
+- [ ] **5b** Investigate tokenizer vocabulary, embedding precision and output scoring together on the same text.
+- [ ] **6** Measure resource costs. Test whether a matched budget improves held-out quality as a separate follow-up.
 
 Keep this page as the single task list. After each experiment, link its record beside the task, update the current question and name one next action. A failed test still deserves a record.

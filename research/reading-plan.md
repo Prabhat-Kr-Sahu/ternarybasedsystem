@@ -20,7 +20,7 @@ Create a note for each work and link it beside the title. A note should let some
 | --- | --- |
 | [Third Base](https://web.williams.edu/Mathematics/sjmiller/public_html/105Sp10/addcomments/Hayes_ThirdBase.htm) | Which hardware cost assumption favors base three? |
 | [On the Optimality of Ternary Arithmetic for Compactness and Hardware Design](https://arxiv.org/abs/1611.03715) | Which conclusions hold when storage is measured in packed binary bytes? |
-| [Jones on ternary numbers](https://homepage.cs.uiowa.edu/~dwjones/ternary/numbers.shtml) and [ternary arithmetic](https://homepage.cs.uiowa.edu/~dwjones/ternary/arith.shtml) | How should signed digits, carries and rounding work? |
+| [Jones on ternary numbers](https://homepage.cs.uiowa.edu/~jones/ternary/numbers.shtml) and [ternary arithmetic](https://homepage.cs.uiowa.edu/~dwjones/ternary/arith.shtml) | How should signed digits, carries and rounding work? |
 | [Tekum](https://arxiv.org/abs/2512.10964) | How does the format distribute precision across magnitudes? Compare it with the fixed-width examples in 0A. |
 | [Rate–distortion theory, Stanford lecture notes](https://web.stanford.edu/class/ee376a/files/scribes/lecture16.pdf) | Which error measure would reflect the effect of a lost update? |
 
@@ -53,6 +53,8 @@ Create a note for each work and link it beside the title. A note should let some
 | [RMSNorm](https://arxiv.org/abs/1910.07467) | How much range is needed for sums of squares and inverse roots? |
 | [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202) | Where does gating amplify rounding errors? |
 | [KIVI](https://arxiv.org/abs/2402.02750) | Should we test keys and values separately? |
+
+For **stage 5b**, revisit [Scaling Laws with Vocabulary, §2.2](https://arxiv.org/pdf/2407.13623#page=4) alongside [Attention Is All You Need, §3.4](https://arxiv.org/pdf/1706.03762#page=5). Separate vocabulary size, the number of tokens needed for the same text and the cost of scoring candidates.
 
 ## 5 · Implementation checks
 

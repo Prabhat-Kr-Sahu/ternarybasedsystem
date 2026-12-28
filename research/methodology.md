@@ -10,6 +10,8 @@
 
 **1a · Draft the formats.** Link the baseline and review notes. Specify radix, digit layout, scaling, intermediate widths, rounding, underflow, overflow and exceptional values. Leave component-specific widths provisional until stage 5.
 
+**Mathematical checks.** Consider Lean for proofs of balanced integer bounds, exact encode/decode on a canonical domain, nearest rounding including ties, and sufficient accumulator widths. State assumptions for each theorem. Keep proof status separate from implementation tests and training results. Lean is a proposed tool, with no setup or proofs yet.
+
 ## Binary hardware feasibility
 
 **1b · Review implementation options after the literature review and format design.** Use the CPU, memory and any GPU available at that time. Keep custom hardware outside the project's requirements.
@@ -50,7 +52,16 @@ Binary hardware may emulate these rules. A reference calculation may use exact f
 | 2 | Compare each operation and gradient with its reference. Record maximum absolute error, unexpected zeros and overflows. For attention, check the top match and the sum of probabilities. Set an error budget per operation before testing. | Isolate rounding, approximation and accumulator errors with separate tests. |
 | 3 | Use a repeating sequence such as ABCABC. Verify the baseline learns it. Require the ternary model to predict every transition correctly from each starting symbol. Trace one forward pass, backward pass and update for hidden conversions. | Check for zeroed updates, clipped sums and incorrect gradients. This test measures learning mechanics only. |
 | 4 | Freeze the tokenizer, data split, architecture, examples and order, token budget, optimizer settings and paired seeds. Compare held-out cross-entropy in nats per token. Record the allowed gap and run count before training. | If results vary across seeds, show the spread. Diagnose before changing the training budget. |
-| 5 | Start with a working wider ternary model. Reduce one width at a time on validation data. Recheck all selected widths together against the baseline on an untouched test split. | Restore the last working widths and test interactions. Record the smallest passing width **tested** for this setup. |
+| 5a | Start with a working wider ternary model. Reduce one width at a time on validation data. Recheck selected widths together. | Restore the last working widths and test interactions. Record the smallest passing width **tested** for this setup. |
+| 5b | Compare vocabularies and embedding widths on identical raw text. Evaluate the final selection on untouched text. | Separate tokenizer changes from embedding and output-head changes. |
 | 6 | Report packed bytes including scales and padding, peak training and inference memory, and tokens per second on named hardware with matched workloads. Measure energy only if instrumentation is available. | Report any trade-off. Emulation speed cannot establish speed on hypothetical ternary hardware. |
 
 **Decisions to defer** include the final number format, per-component trit counts, acceptable language-quality gap and target hardware. Set each before the experiment that depends on it. Keep a standard Transformer as the proposed first control so a change in architecture does not obscure the effect of arithmetic.
+
+## Later experiments
+
+**5a · Range and precision.** Profile early, middle and late training and inference. Record tensor magnitude percentiles, peaks, zero counts, overflow, underflow and nonzero updates lost when added to a weight. Include products, sums, gradients and optimizer moments. Hold coefficient width fixed when changing exponent range and vice versa. Then compare fixed-budget layouts. Use validation loss to judge which changes matter.
+
+**5b · Vocabulary and embeddings.** First vary vocabulary size within one tokenizer family at fixed embedding width and format. Next freeze tokenization and vary trits per embedding coordinate. Finally test interactions. Record vocabulary size, tokens per byte, embedding and output bytes, weight sharing, candidate scores per step, total decoding steps and time per byte. Compare held-out bits per byte on the same losslessly tokenized text with consistent boundary handling. Per-token loss alone cannot compare different segmentations.
+
+**6 · Resource hypothesis.** Specify the budget before comparing quality, for example peak memory and training time on one device. Report actual costs, training text consumed and uncertainty across runs. A negative result here leaves a successful feasibility demonstration intact.
