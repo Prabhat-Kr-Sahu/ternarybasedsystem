@@ -2,4 +2,52 @@
 
 # 1bit llm
 
-Created in [T3 Code](https://t3.codes).
+**First objective** — Compare balanced ternary with FP32. At the same storage cost, how much range and precision can we achieve? To meet a given accuracy target, how little storage can we use?
+
+**Main objective** — Can we train a language model from scratch and run it using balanced ternary arithmetic throughout? Each digit (a *trit*) is −1, 0 or +1. Different operations may need different numbers of trits.
+
+## Where we are
+
+**Current question** — What evidence do the papers give us about the range and precision each component needs?
+
+**Next task** — Work through the [paper review](research/reading-plan.md), using the [FP32 comparison](research/precision-baseline.md) as a reference.
+
+**Hardware constraint** — The implementation must run on available binary hardware. Evaluate feasibility in stage 1b, after drafting the numerical formats. No custom hardware is assumed.
+
+**Evidence so far** — The comparison includes 91 exact inputs and a rounding bound for one family of ternary formats. No format has been selected and no emulator or model has been built.
+
+## Research checklist
+
+Work from the top. Each row ends with the evidence we need before moving on. The [methodology](research/methodology.md) explains how to run a comparison and what to do if it fails.
+
+| Stage | Question | Evidence to move on |
+| --- | --- | --- |
+| 0A · FP32 comparison | What does each trit buy in range and precision? | A comparison at equal storage and at equal error, with limitations |
+| **0B · Literature** | What has been demonstrated and what still needs testing? | A review note for every source and a synthesis of design options |
+| 1a · Format design | Which numerical rules should we test? | Candidate formats and exact reference examples |
+| 1b · Hardware feasibility | Can we implement those rules on the binary hardware available to us? | An implementation plan with resource estimates and a decision to proceed or revise |
+| 1c · Arithmetic | Does the implementation follow the selected rules? | Passing arithmetic tests |
+| 2 · Operations | Can the operations in a Transformer use these numbers? | Error and overflow reports for the forward and backward operations |
+| 3 · Learning | Can the training loop learn without hidden floating-point updates? | A tiny model learns a known pattern and passes an arithmetic audit |
+| 4 · Language | Does a small language model learn on real text? | Matched baseline and ternary runs on held-out text |
+| 5 · Precision | Where can we remove trits without losing too much quality? | A tested width for each component and a combined run |
+| 6 · Efficiency | What do we save in practice? | Measured storage, memory and runtime at comparable quality |
+
+### Tasks
+
+- [x] Define the research question and the comparison method.
+- [x] Write down the expected result for one update before building anything.
+- [x] **0A.1** Establish the FP32 reference and check the first two example layouts.
+- [x] **0A.2** Complete the initial [range, error and storage comparison](research/precision-baseline.md) and record where the example layouts win or lose.
+- [ ] **0B.1** Work through the [reading plan](research/reading-plan.md) in depth and record the evidence for each source.
+- [ ] **0B.2** Reconcile conflicting results, identify missing evidence and revise the comparison if the literature suggests better candidates.
+- [ ] **1a** Use both reports to draft candidate formats, rounding and overflow rules. Record alternatives and reasons.
+- [ ] **1b** Complete the [binary hardware feasibility review](research/methodology.md#binary-hardware-feasibility). Select a feasible implementation or revise the design.
+- [ ] **1c** Develop reference arithmetic, then run [E001](research/E001-weight-update.md) and boundary tests against the agreed rules.
+- [ ] **2** Check dot products, residuals, normalization, attention, loss and their gradients.
+- [ ] **3** Train on a tiny predictable sequence and trace one complete training step.
+- [ ] **4** Train the same small Transformer on the same text in both arithmetic systems.
+- [ ] **5** Vary one component at a time, then retest the selected widths together.
+- [ ] **6** Measure costs and decide whether a larger experiment is justified.
+
+Keep this page as the single task list. After each experiment, link its record beside the task, update the current question and name one next action. A failed test still deserves a record.
