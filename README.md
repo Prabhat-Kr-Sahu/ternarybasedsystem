@@ -2,15 +2,15 @@
 
 # 1bit llm
 
-**First objective** — Compare balanced ternary with FP32. At the same storage cost, how much range and precision can we achieve? To meet a given accuracy target, how little storage can we use?
+**Core objective** — Can balanced ternary make better use of the binary hardware we already have? Test whether it reaches the same held-out quality with fewer resources, or learns more under the same memory and time limits.
 
-**Main objective** — Can we adapt an existing Transformer architecture, initialize it from scratch, train it and generate text using balanced ternary arithmetic throughout on available binary hardware? Each digit (a *trit*) is −1, 0 or +1. Different operations may need different numbers of trits.
+**Test application** — Adapt an existing Transformer architecture, initialize it from scratch, train it and generate text using balanced ternary arithmetic throughout. Each digit (a *trit*) is −1, 0 or +1. Different operations may need different numbers of trits.
 
 ## Three research questions
 
 1. **Design** — Which representations and arithmetic rules can express each operation? Document the choices and prior work. Consider Lean for the mathematical checks.
 2. **Investigation** — What range and precision does each component actually require? Test these separately during training and inference.
-3. **Feasibility** — Can a complete model learn and generate under those rules? A working, audited training run is the first goal. Whether a fixed resource budget buys more learning is a separate hypothesis for later testing.
+3. **Feasibility and efficiency** — Can a complete model learn and generate under those rules? A working, audited training run establishes feasibility. A matched comparison measures any resource advantage.
 
 [Thirteen questions and worked examples](research/ternary-guide.md) · [How we test the idea](research/methodology.md)
 
@@ -56,6 +56,7 @@ Work from the top. Each row ends with the evidence we need before moving on. The
 - [ ] **3** Train on a tiny predictable sequence and trace one complete training step.
 - [ ] **4** Train the same small Transformer on the same text in both arithmetic systems.
 - [ ] **5a** Measure range and resolution separately by component. Vary one width at a time, then retest the selected widths together.
+- [ ] **5a** Compare [remedies for lost weight updates](research/E001-weight-update.md#later-test-for-lost-updates) in binary and ternary, including their resource costs.
 - [ ] **5b** Investigate tokenizer vocabulary, embedding precision and output scoring together on the same text.
 - [ ] **6** Measure resource costs. Test whether a matched budget improves held-out quality as a separate follow-up.
 
