@@ -19,7 +19,11 @@ For one row of the earlier example, use inputs 5 and 2 and weights 4 and −2.
 
 Each plane uses signed sums. For a group sharing a scale, combine the sums before applying the scale. Unrelated exponents or scales need alignment or separate groups. Rounding between planes, clipping an intermediate sum or overflowing the accumulator can break equality.
 
-**Reproduction, 2026-12-30.** Python integer arithmetic, no rounding, no overflow, scale 1. Enumerate every two-by-two weight matrix and length-two input vector with entries from −4 through +4. Require zero mismatches.
+**Formal proof.** [TritPlanes.lean](../proofs/TritPlanes.lean) defines each trit as negative, zero or positive. The theorem `digit_mul` justifies subtracting, skipping or adding the input. The theorem `combine` proves by induction that the two sums can be regrouped. Then `splitDot` establishes the identity for every length and `split4096` specializes it to 4,096 inputs. Apply the result to each output row and input column. The statement concerns exact integer codes. It leaves the approximation of real weights, finite accumulator widths and performance open.
+
+Checked with Lean 4.12.0 using only `Init`. From the repository root run `lean proofs/TritPlanes.lean`. The axiom checks for both dot-product theorems report only `propext` and `Quot.sound`.
+
+**Finite example check, 2026-12-30.** Python integer arithmetic, no rounding, no overflow, scale 1. Enumerate every two-by-two weight matrix and length-two input vector with entries from −4 through +4. Require zero mismatches.
 
 ```python
 from itertools import product
@@ -43,11 +47,39 @@ assert cases == 531441 and active == 34992
 
 ## Published evidence
 
-These are focused checks of the relevant sections of three preprints. Their workloads differ.
+These three preprints test different parts of [H1](#h1) and [H2](#h2). All measurements below come from the authors. Each comparison uses the baseline in the same experiment.
 
-- **He Xiao et al., PTQTP v3** — [§2, dual planes](https://arxiv.org/pdf/2509.16989v3#page=3) fits a pretrained matrix using two ternary matrices with independent scales. The scales need not be powers of three. [Table 5](https://arxiv.org/pdf/2509.16989v3#page=8) reports a lookup-table implementation for Llama 2 7B at batch one on an RTX 3090. Generation reached 149.35 tokens/s against 32.2 for FP16. The ratio concerns generation, with no optimizer steps. Check lookup construction and reuse when the training batch changes.
-- **Matteo Grella, Tied Trit-Planes v1** — [§§2.1–2.2](https://arxiv.org/pdf/2608.08910v1#page=3) ties scales in a 3-to-1 ratio. It stores the combined integer from −4 through +4 in four bits and uses an integer dot product followed by block scaling. Four blocks of 256 weights in 520 bytes cost 4.0625 bits per weight including scales. [Table 3 and §4.4](https://arxiv.org/pdf/2608.08910v1#page=8) report 6.7% faster decoding than q4_k on an M1 Max with disk-streamed experts. Fewer disk reads and more experts fitting in RAM matter here. The result cannot isolate an arithmetic speedup.
-- **Seung-gyeom Kim and Sukmin Yun, DUET v1** — [§5.1 and Table 6](https://arxiv.org/pdf/2612.18371v1#page=12) report ternary Gemma-1B pretraining from scratch on 20 billion tokens without full-precision master weights. Optimizer states remained uncompressed in that experiment. Separately, [Tables 15–16](https://arxiv.org/pdf/2612.18371v1#page=22) report Qwen3-32B fine-tuning on four H200s. Removing master weights and compressing optimizer state together reduced peak memory per GPU from 136.7 to 26.0 GiB, while DUET took 108 minutes versus 102 for STE. Multiple changes contributed. No end-to-end base-3 training cost follows from this result.
+### PTQTP
+
+**Question.** Can a pretrained model retain useful predictive quality after conversion to two ternary planes without retraining?
+
+**Findings.** On Llama 2 7B the authors report 149.35 versus 32.2 tokens/s for FP16 on one RTX 3090, batch one, 512 prompt and 512 generated tokens. Quality varied by dataset. WikiText-2 perplexity rose from 5.47 to 6.30, while C4 perplexity fell from 7.26 to 6.76. Lower is better. See [Table 5](https://arxiv.org/pdf/2509.16989v3#page=8) and [Table 1](https://arxiv.org/pdf/2509.16989v3#page=5).
+
+**Method.** [Equations 1–2](https://arxiv.org/pdf/2509.16989v3#page=3) and [Algorithm 1](https://arxiv.org/pdf/2509.16989v3#page=4) approximate a group of weights by a × H + b × L. Alternate between fitting the two scales by regularized least squares and selecting ternary digit pairs to minimize reconstruction error. The [CUDA implementation](https://arxiv.org/pdf/2509.16989v3#page=8) builds lookup tables of signed sums for the current activations and reuses them across weight patterns.
+
+**H1** gains an inference implementation to test. Its unconstrained scales need not have the 3-to-1 ratio in the proof. **H2** gains a checkpoint conversion baseline. This experiment begins after learning is complete.
+
+### Tied Trit-Planes
+
+**Question.** Does fixing the two scales in a 3-to-1 ratio make disk-streamed expert weights cheaper to serve at acceptable quality?
+
+**Findings.** For DeepSeek-V4-Flash-0731 on a 64 GB M1 Max, decoding was 6.7% faster than Q4_K. Files shrank from 153.3 to 139.2 GiB and disk reads per 32-token round fell from 33.89 to 30.31 GB. At a 2,048-token prefix the tied format had worse perplexity than Q4_K (3.72 versus 3.20). Their four stable output checks agreed. See [§4.4 and Table 3](https://arxiv.org/pdf/2608.08910v1#page=8) and [Table 1](https://arxiv.org/pdf/2608.08910v1#page=6).
+
+**Method.** [§§2.1–2.2](https://arxiv.org/pdf/2608.08910v1#page=3) fit s × (3H + L). Each code from −4 to +4 fits in four bits. One FP16 scale per 256 codes brings storage to 4.0625 bits per weight. The [serving implementation](https://arxiv.org/pdf/2608.08910v1#page=4) keeps the combined codes on disk and in memory, computes one integer dot product per block and applies the scale.
+
+**H1** has an exact match for the integer representation. The measured path folds the digits together before execution. A direct comparison with two separate sums on identical data is still needed. **H2** gains a warning about component sensitivity. Extending the format beyond routed experts affected quality in [Table 2](https://arxiv.org/pdf/2608.08910v1#page=7), with several components changing together. This was post-training conversion.
+
+### DUET
+
+**Question.** Can a model learn with discrete weights after removing the high-precision copy of each weight that usually collects small updates?
+
+**Findings.** [Table 6](https://arxiv.org/pdf/2612.18371v1#page=12) reports Gemma-1B training from random initialization on 20 billion C4 tokens with uncompressed optimizer states. Validation perplexity was 19.93 with DUET, 20.66 with STE, 22.32 with ECO and 38.11 with DQT. All four used ternary weights. In a separate 30M model, DUET beat STE at 16- and 8-bit activations. At 4 bits its validation loss was slightly higher (3.7328 versus 3.7197). See [Table 13](https://arxiv.org/pdf/2612.18371v1#page=21).
+
+Separate Qwen3-32B fine-tuning on four H200 GPUs used 136.7 GiB per GPU with master weights and uncompressed states, 105.2 without masters alone, 57.4 with optimizer compression and direct gradient accumulation alone, and 26.0 with both changes. One epoch took 108 minutes for DUET versus 102 for STE. See [Table 15](https://arxiv.org/pdf/2612.18371v1#page=22) and [Table 16](https://arxiv.org/pdf/2612.18371v1#page=23).
+
+**Method.** [§3.1](https://arxiv.org/pdf/2612.18371v1#page=6) divides the sum of absolute eligible target updates in a row by the distance between adjacent weight levels. Stochastically round this count, move the highest-magnitude candidates by one level in their intended directions and clear their momentum. This preserves total absolute movement in expectation. Individual updates can be biased. [§3.3, Eq. 14](https://arxiv.org/pdf/2612.18371v1#page=7) bounds expected squared update error against independent stochastic rounding for the same eligible updates and expected count. The optional [§3.2](https://arxiv.org/pdf/2612.18371v1#page=7) compression uses MXINT8 first moments, FP32 row and column statistics for second moments and direct gradient accumulation.
+
+**H1** gains evidence on training memory and update overhead, without a comparison of multi-trit kernels. **H2** gains evidence for learning from scratch with discrete weights. The experiments leave open the quality and cost of extending balanced ternary to all numerical operations. The fine-tuning memory ratio cannot be assigned to the Gemma run.
 
 ## H1
 

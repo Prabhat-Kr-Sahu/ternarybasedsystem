@@ -29,7 +29,7 @@ The [experiment and cost plan](research/ternary-economics.md) separates training
 
 **Hardware constraint** — The implementation must run on available binary hardware. Evaluate feasibility in stage 1b, after drafting the numerical formats. No custom hardware is assumed.
 
-**Evidence so far** — The FP32 comparison includes 91 exact inputs. A separate [two-trit check](research/ternary-economics.md#exact-check) verifies 531,441 small matrix products. Training cost, speed and model quality remain unmeasured. No format has been selected.
+**Evidence so far** — The FP32 comparison includes 91 exact inputs. A [Lean proof](proofs/TritPlanes.lean) covers two-trit dot products of any length with exact integer arithmetic, including 4,096 inputs. The [research notes](research/ternary-economics.md#published-evidence) compare three papers against both hypotheses. We have yet to measure training cost, speed or model quality, or select a format.
 
 ## Research checklist
 
