@@ -60,6 +60,8 @@ Binary hardware may emulate these rules. A reference calculation may use exact f
 
 ## Later experiments
 
+Use the [two hypotheses and cost plan](ternary-economics.md) to keep the stage 2 operation benchmark, stage 4 training pilot and stage 6 decision separate. Reusing a pretrained checkpoint answers a deployment question and cannot serve as the from-scratch training control.
+
 **5a · Range and precision.** Profile early, middle and late training and inference. Record tensor magnitude percentiles, peaks, zero counts, overflow, underflow and nonzero updates lost when added to a weight. Include products, sums, gradients and optimizer moments. Hold coefficient width fixed when changing exponent range and vice versa. Then compare fixed-budget layouts. Use validation loss to judge which changes matter.
 
 **5b · Vocabulary and embeddings.** First vary vocabulary size within one tokenizer family at fixed embedding width and format. Next freeze tokenization and vary trits per embedding coordinate. Finally test interactions. Record vocabulary size, tokens per byte, embedding and output bytes, weight sharing, candidate scores per step, total decoding steps and time per byte. Compare held-out bits per byte on the same losslessly tokenized text with consistent boundary handling. Per-token loss alone cannot compare different segmentations.
