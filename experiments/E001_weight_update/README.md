@@ -1,8 +1,8 @@
 # E001 — Does a small update survive storage?
 
-[Checklist](../README.md) · [Method](methodology.md)
+[Checklist](../../README.md) · [Method](../../research/methodology.md)
 
-**Status** — Reference values checked using exact fractions. Implementation follows the [paper review](reading-plan.md), format design and [binary hardware feasibility review](methodology.md#binary-hardware-feasibility). This example remains a fixed-point test case.
+**Status** — Reference values checked using exact fractions. Implementation follows the [paper review](../../research/reading-plan.md), format design and [binary hardware feasibility review](../../research/methodology.md#binary-hardware-feasibility). This example remains a fixed-point test case.
 
 ## Proposed test
 

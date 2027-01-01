@@ -75,7 +75,7 @@ The following diagnostic uses exact rational inputs, with no model training. It 
 
 **Reproduction.** Form a set of zero and both signs of all values below. Remove duplicates.
 
-- $1/2$, $1/3$, $26/81$ from [E001](E001-weight-update.md), and $1/2+3^{-15}$.
+- $1/2$, $1/3$, $26/81$ from [E001](../experiments/E001_weight_update/README.md), and $1/2+3^{-15}$.
 - $2^{-126}$, $(2^{24}-1)2^{104}$, $2^{-149}$, $2^{-150}$ and $2^{-126}-2^{-149}$.
 - $b^j(1+k2^{-25})$ for bases 2 and 3, $j$ in {−10, −1, 0, 1, 10} and $k$ in {−1, 0, 1}.
 - $1+n/10^9$ for $n$ in {10, 20, 30, 35, 40, 59, 60, 80, 104, 105, 120}. Count lost updates only for these eleven positive targets that round to 1.
@@ -84,7 +84,7 @@ Flag magnitudes above the finite maximum. Otherwise choose the nearest represent
 
 ## Checklist for a follow-up comparison
 
-1. **Freeze test inputs and rules.** Use zero, both signs, 1/2, 1/3, neighbors of powers of two and three, the FP32 range boundaries and the [small weight update](E001-weight-update.md). Include updates just below and above a rounding threshold. Record tie handling and whether subnormals are retained.
+1. **Freeze test inputs and rules.** Use zero, both signs, 1/2, 1/3, neighbors of powers of two and three, the FP32 range boundaries and the [small weight update](../experiments/E001_weight_update/README.md). Include updates just below and above a rounding threshold. Record tie handling and whether subnormals are retained.
 2. **Compare at equal storage.** Within 32 bits per value, test different allocations between coefficient and exponent. Include fixed point over a declared interval. For any shared exponent, charge its cost to the group. Compare exact inputs with each independently rounded result, including FP32.
 3. **Compare at equal accuracy.** Set range and error limits before testing widths. Report absolute error near zero, relative error away from zero, overflows and updates rounded away. Report FP32's results on the same inputs. Record the smallest tested layout meeting all limits, or state that none passed.
 4. **Publish the boundaries of the result.** Attach inputs, derivations and a table of passing and failing cases. Call a candidate optimal only within the tested family, workload, constraints and cost measure. Record ties and trade-offs. Training quality and hardware efficiency require later experiments.

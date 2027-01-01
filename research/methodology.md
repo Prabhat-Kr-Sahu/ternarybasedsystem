@@ -1,6 +1,6 @@
 # How we test the idea
 
-[Current task list](../README.md) · [FP32 comparison](precision-baseline.md) · [Reading plan](reading-plan.md) · [Experiment record](experiment-template.md)
+[Current task list](../README.md) · [FP32 comparison](precision-baseline.md) · [Reading plan](reading-plan.md) · [Experiment record](../experiments/template/README.md)
 
 ## Before selecting a representation
 
@@ -10,9 +10,11 @@
 
 **1a · Draft the formats.** Link the baseline and review notes. Specify radix, digit layout, scaling, intermediate widths, rounding, underflow, overflow and exceptional values. Leave component-specific widths provisional until stage 5.
 
-**Mathematical checks.** Consider Lean for proofs of balanced integer bounds, exact encode/decode on a canonical domain, nearest rounding including ties, and sufficient accumulator widths. State assumptions for each theorem. Keep proof status separate from implementation tests and training results. Lean is a proposed tool, with no setup or proofs yet.
+**Mathematical checks.** The [Lean proof](../proofs/TritPlanes.lean) covers two-plane regrouping with exact integers. Use the [proposed proof order](efficiency-protocol.md#what-to-prove-first) to address finite widths, encoding and rounding as the formats take shape. State assumptions for each theorem. Keep proof status separate from implementation tests and training results.
 
 ## Binary hardware feasibility
+
+The [benchmark protocol](efficiency-protocol.md) defines the operation inventory, storage accounting, timing boundaries and evidence for classifying bottlenecks. Use the [pilot](../experiments/E002_rounding_matvec/README.md) for hypotheses only.
 
 **1b · Review implementation options after the literature review and format design.** Use the CPU, memory and any GPU available at that time. Keep custom hardware outside the project's requirements.
 
@@ -38,7 +40,7 @@ Binary hardware may emulate these rules. A reference calculation may use exact f
 
 ## Repeat this loop
 
-1. **Ask one question.** Copy the [record](experiment-template.md). Choose one variable to change and write the expected result before running.
+1. **Ask one question.** Copy the [record](../experiments/template/README.md). Choose one variable to change and write the expected result before running.
 2. **Set the comparison.** Use exact arithmetic for numerical tests. For learning, run a conventional floating-point baseline first. Record the allowed error or quality loss in advance.
 3. **Run both cases.** Hold unrelated settings fixed. Save commands, inputs, versions, seeds, raw results and exceptions. Mark hand calculations, simulations and hardware measurements separately.
 4. **Decide.** Advance when the check passes. If it fails, find the first divergence and change one thing. If the baseline fails or evidence is missing, mark the comparison inconclusive. Preserve the original record when revising a test.

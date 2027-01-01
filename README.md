@@ -6,6 +6,15 @@
 
 **Test application** — Adapt an existing Transformer architecture, initialize it from scratch, train it and generate text using balanced ternary arithmetic throughout. Each digit (a *trit*) is −1, 0 or +1. Different operations may need different numbers of trits.
 
+## Repository map
+
+| Location | Contents |
+| --- | --- |
+| [Experiments](experiments/README.md) | One folder per experiment with its report, runnable checks and recorded results when available |
+| [Research](research/methodology.md) | Methodology, literature notes, numerical references and benchmark design |
+| [Proofs](proofs/README.md) | Lean theorems and their dependencies |
+| [Assets](assets/icon.svg) | Project artwork |
+
 ## Two hypotheses to test
 
 1. **Multi-trit computation** — Can processing or packing the digits of a weight reduce the cost of a complete operation on available hardware at comparable accuracy?
@@ -23,13 +32,13 @@ The [experiment and cost plan](research/ternary-economics.md) separates training
 
 ## Where we are
 
-**Current question** — Which published benefits apply to training, which apply to serving a finished model, and what range and precision does each operation need?
+**Current question** — Which Transformer operations are limited by data movement, arithmetic or other overhead, and when can multi-trit representations help at equal accuracy?
 
-**Next task** — Work through the [paper review](research/reading-plan.md), using the [FP32 comparison](research/precision-baseline.md) as a reference.
+**Next task** — Specify and prove round-trip encoding for combined four-bit codes and two two-bit planes before comparing equal-size layouts. See the [benchmark protocol](research/efficiency-protocol.md) and [E003 bounds](experiments/E003_accumulator/README.md).
 
 **Hardware constraint** — The implementation must run on available binary hardware. Evaluate feasibility in stage 1b, after drafting the numerical formats. No custom hardware is assumed.
 
-**Evidence so far** — The FP32 comparison includes 91 exact inputs. A [Lean proof](proofs/TritPlanes.lean) covers two-trit dot products of any length with exact integer arithmetic, including 4,096 inputs. The [research notes](research/ternary-economics.md#published-evidence) compare three papers against both hypotheses. We have yet to measure training cost, speed or model quality, or select a format.
+**Evidence so far** — The FP32 comparison includes 91 exact inputs. A [Lean proof](proofs/TritPlanes.lean) covers two-trit dot products of any length with exact integer arithmetic, including 4,096 inputs. The [research notes](research/ternary-economics.md#published-evidence) compare three papers against both hypotheses. [E002](experiments/E002_rounding_matvec/README.md) tests rounding and fixed-weight CPU projections. Training speed, cost and model quality remain open. No format has been selected.
 
 ## Research checklist
 
@@ -59,12 +68,15 @@ Work from the top. Each row ends with the evidence we need before moving on. The
 - [ ] **0B.2** Reconcile conflicting results, identify missing evidence and revise the comparison if the literature suggests better candidates.
 - [ ] **1a** Use both reports to draft candidate formats, rounding and overflow rules. Evaluate Lean for proving range, rounding and accumulator bounds.
 - [ ] **1b** Complete the [binary hardware feasibility review](research/methodology.md#binary-hardware-feasibility). Select a feasible implementation or revise the design.
-- [ ] **1c** Develop reference arithmetic, then run [E001](research/E001-weight-update.md) and boundary tests against the agreed rules.
+- [x] **1b · Accumulator bounds** [E003](experiments/E003_accumulator/README.md) proves the integer bounds for E002 and checks both kernels at the boundaries.
+- [ ] **1b · Encoding and rounding** Verify the [remaining claims](research/efficiency-protocol.md#what-to-prove-first) for the selected formats and matched controls.
+- [ ] **1c** Develop reference arithmetic, then run [E001](experiments/E001_weight_update/README.md) and boundary tests against the agreed rules.
 - [ ] **2** Check dot products, residuals, normalization, attention, loss and their gradients. [Compare the same weights](research/ternary-economics.md#h1) using direct integer products, separate trit planes and packed codes.
+- [ ] **2 · Performance** Apply the [operation inventory](research/efficiency-protocol.md#operation-inventory) and record arithmetic intensity, traffic, exposed communication, total time and bottleneck evidence per shape and device.
 - [ ] **3** Train on a tiny predictable sequence and trace one complete training step.
 - [ ] **4** Run the [matched training pilot](research/ternary-economics.md#h2) on the same text. Audit all numerical operations and record cost to reach the quality target.
 - [ ] **5a** Measure range and resolution separately by component. Vary one width at a time, then retest the selected widths together.
-- [ ] **5a** Compare [remedies for lost weight updates](research/E001-weight-update.md#later-test-for-lost-updates) in binary and ternary, including their resource costs.
+- [ ] **5a** Compare [remedies for lost weight updates](experiments/E001_weight_update/README.md#later-test-for-lost-updates) in binary and ternary, including their resource costs.
 - [ ] **5b** Investigate tokenizer vocabulary, embedding precision and output scoring together on the same text.
 - [ ] **6** Compare training and deployment costs, including post-training quantization where applicable. [Decide whether to scale](research/ternary-economics.md#decision).
 

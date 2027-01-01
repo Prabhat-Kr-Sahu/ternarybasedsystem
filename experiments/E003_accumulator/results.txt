@@ -1,0 +1,12 @@
+Uniform rows: 729 including -655360 and +655360
+265720 fits 20-bit signed: True fits 12 trits: True
+265721 fits 20-bit signed: True fits 12 trits: False
+-265720 fits 20-bit signed: True fits 12 trits: True
+-265721 fits 20-bit signed: True fits 12 trits: False
+524287 fits 20-bit signed: True fits 12 trits: False
+524288 fits 20-bit signed: False fits 12 trits: False
+-524288 fits 20-bit signed: True fits 12 trits: False
+-524289 fits 20-bit signed: False fits 12 trits: False
+Single nonzero positions: 64
+Cancellation rows: 12
+PASS: 813 dot products per layout, 1626 kernel outputs checked

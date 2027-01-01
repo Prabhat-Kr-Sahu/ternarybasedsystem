@@ -67,7 +67,7 @@ Keep the same fraction and change only the exponent.
 
 > Architecture discussion, §6 — “However, if our weight format stores only three fractional trits, that update could disappear through rounding.”
 
-In this [fixed-point example](E001-weight-update.md) the point stays put. Compute the new weight exactly first. Round only when storing it.
+In this [fixed-point example](../experiments/E001_weight_update/README.md) the point stays put. Compute the new weight exactly first. Round only when storing it.
 
 | Quantity | Balanced ternary | Exact value | Decimal approximation |
 | --- | --- | ---: | ---: |

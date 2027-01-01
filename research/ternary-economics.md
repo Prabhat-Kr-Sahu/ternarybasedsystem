@@ -2,7 +2,7 @@
 
 [Dashboard](../README.md) · [Methodology](methodology.md) · [Reading plan](reading-plan.md)
 
-**Current decision** — Continue the literature review and plan small controlled tests. The evidence does not yet justify a large training run. No hardware benchmark, model training or paid run has taken place here.
+**Current decision** — Continue small controlled tests. [E002](../experiments/E002_rounding_matvec/README.md) checks rounding and times a fixed-weight CPU projection. Training cost and model quality remain unmeasured.
 
 ## Exact check
 
@@ -53,7 +53,17 @@ These three preprints test different parts of [H1](#h1) and [H2](#h2). All measu
 
 **Question.** Can a pretrained model retain useful predictive quality after conversion to two ternary planes without retraining?
 
-**Findings.** On Llama 2 7B the authors report 149.35 versus 32.2 tokens/s for FP16 on one RTX 3090, batch one, 512 prompt and 512 generated tokens. Quality varied by dataset. WikiText-2 perplexity rose from 5.47 to 6.30, while C4 perplexity fell from 7.26 to 6.76. Lower is better. See [Table 5](https://arxiv.org/pdf/2509.16989v3#page=8) and [Table 1](https://arxiv.org/pdf/2509.16989v3#page=5).
+**Findings.** On Llama 2 7B the authors report 149.35 versus 32.2 tokens/s for FP16 on one RTX 3090, batch one, 512 prompt and 512 generated tokens. See [Table 5](https://arxiv.org/pdf/2509.16989v3#page=8).
+
+**Unresolved quality discrepancy.** Both v3 tables label the model Llama 2 7B and use groups of 128. Lower perplexity is better.
+
+| Source | WikiText-2 FP16 | WikiText-2 PTQTP | C4 FP16 | C4 PTQTP |
+| --- | ---: | ---: | ---: | ---: |
+| [v3 Table 1](https://arxiv.org/pdf/2509.16989v3#page=5) | 5.47 | 6.30 | 7.26 | 6.76 |
+| [v3 Table 8](https://arxiv.org/pdf/2509.16989v3#page=15) | 5.47 | 6.32 | 7.26 | 8.41 |
+| [v2 Table 9](https://arxiv.org/pdf/2509.16989v2#page=20) | 5.47 | 6.32 | 7.26 | 8.41 |
+
+The [appendix discussion](https://arxiv.org/pdf/2509.16989v3#page=14) does not reconcile the rows. Leave the direction of the C4 change unresolved until reproduced on identical checkpoint, tokenizer, text windows, context length and scoring code. Never combine the generation result with an assumed quality improvement.
 
 **Method.** [Equations 1–2](https://arxiv.org/pdf/2509.16989v3#page=3) and [Algorithm 1](https://arxiv.org/pdf/2509.16989v3#page=4) approximate a group of weights by a × H + b × L. Alternate between fitting the two scales by regularized least squares and selecting ternary digit pairs to minimize reconstruction error. The [CUDA implementation](https://arxiv.org/pdf/2509.16989v3#page=8) builds lookup tables of signed sums for the current activations and reuses them across weight patterns.
 
@@ -80,6 +90,13 @@ Separate Qwen3-32B fine-tuning on four H200 GPUs used 136.7 GiB per GPU with mas
 **Method.** [§3.1](https://arxiv.org/pdf/2612.18371v1#page=6) divides the sum of absolute eligible target updates in a row by the distance between adjacent weight levels. Stochastically round this count, move the highest-magnitude candidates by one level in their intended directions and clear their momentum. This preserves total absolute movement in expectation. Individual updates can be biased. [§3.3, Eq. 14](https://arxiv.org/pdf/2612.18371v1#page=7) bounds expected squared update error against independent stochastic rounding for the same eligible updates and expected count. The optional [§3.2](https://arxiv.org/pdf/2612.18371v1#page=7) compression uses MXINT8 first moments, FP32 row and column statistics for second moments and direct gradient accumulation.
 
 **H1** gains evidence on training memory and update overhead, without a comparison of multi-trit kernels. **H2** gains evidence for learning from scratch with discrete weights. The experiments leave open the quality and cost of extending balanced ternary to all numerical operations. The fine-tuning memory ratio cannot be assigned to the Gemma run.
+
+## Representation selection
+
+Keep the design open. The Lean theorem checks one candidate. Compare free scales, tied positional digits, shared-exponent formats and conventional low-bit controls at equal storage including metadata. Consider new designs after identifying gaps in these baselines.
+
+1. **Post-training quantization.** Hold the checkpoint fixed. Vary one component at a time and compare quality, packed size and inference time. Recheck promising combinations for interactions.
+2. **Training from scratch.** Test the same candidates under matched data and budgets. Let the model adapt. Vary the precision of gradients, optimizer states and updates independently and record cost to target. A post-training sensitivity ranking may change during training.
 
 ## H1
 
